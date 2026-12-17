@@ -1,0 +1,209 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --rojo: #c8102e;
+  --dorado: #f2c14e;
+  --verde: #0f5132;
+  --crema: #fff8ec;
+  --noche: #07122b;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--noche);
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  color: #fff;
+}
+
+#escena { position: fixed; inset: 0; }
+#escena canvas { display: block; }
+
+/* ---------- Carga ---------- */
+#cargando {
+  position: fixed; inset: 0; z-index: 50;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+  background: var(--noche);
+  transition: opacity .8s ease;
+}
+#cargando.fuera { opacity: 0; pointer-events: none; }
+#cargando .copo { font-size: 48px; animation: girar 3s linear infinite; }
+@keyframes girar { to { transform: rotate(360deg); } }
+
+/* ---------- Cabecera ---------- */
+#cabecera {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 5;
+  padding: 22px 16px 0;
+  text-align: center;
+  pointer-events: none;
+}
+#titulo {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(28px, 5vw, 54px);
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--dorado);
+  text-shadow: 0 0 18px rgba(242, 193, 78, .55), 0 2px 4px rgba(0,0,0,.6);
+}
+#subtitulo {
+  margin-top: 4px;
+  font-size: clamp(14px, 2vw, 18px);
+  color: #dfe8ff;
+  opacity: .9;
+}
+
+/* ---------- Pista ---------- */
+#pista {
+  position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 5;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: rgba(7, 18, 43, .65);
+  border: 1px solid rgba(255,255,255,.15);
+  backdrop-filter: blur(6px);
+  font-size: 14px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+#contador {
+  display: inline-block;
+  margin-right: 8px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--rojo);
+  font-weight: 700;
+}
+#contador:empty { display: none; }
+
+/* ---------- Etiqueta hover ---------- */
+#etiqueta {
+  position: fixed; z-index: 6;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: rgba(255, 248, 236, .95);
+  color: #222;
+  font-size: 14px; font-weight: 600;
+  pointer-events: none;
+  transform: translate(14px, -50%);
+  opacity: 0;
+  transition: opacity .15s;
+  max-width: 280px;
+}
+#etiqueta.visible { opacity: 1; }
+
+/* ---------- Ventana del grado ---------- */
+#modal {
+  position: fixed; inset: 0; z-index: 20;
+  display: flex; align-items: center; justify-content: center;
+  padding: 16px;
+}
+#modal.oculto { pointer-events: none; }
+#modal.oculto .modal-fondo { opacity: 0; }
+#modal.oculto .tarjeta { opacity: 0; transform: scale(.3) rotate(-8deg); }
+
+.modal-fondo {
+  position: absolute; inset: 0;
+  background: rgba(3, 8, 22, .72);
+  backdrop-filter: blur(4px);
+  transition: opacity .35s ease;
+}
+
+.tarjeta {
+  position: relative;
+  width: min(760px, 100%);
+  max-height: calc(100vh - 32px);
+  overflow: auto;
+  padding: 34px 28px 22px;
+  border-radius: 20px;
+  background: var(--crema);
+  color: #1d1d1d;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0,0,0,.55), 0 0 0 6px var(--rojo), 0 0 0 9px var(--dorado);
+  transition: transform .5s cubic-bezier(.2, 1.4, .4, 1), opacity .3s ease;
+}
+
+/* Lazo de regalo decorativo */
+.lazo {
+  position: absolute; top: -2px; left: 50%;
+  width: 70px; height: 26px;
+  transform: translateX(-50%);
+  background:
+    radial-gradient(ellipse at 25% 50%, var(--rojo) 55%, transparent 56%),
+    radial-gradient(ellipse at 75% 50%, var(--rojo) 55%, transparent 56%);
+}
+
+.btn-cerrar {
+  position: absolute; top: 12px; right: 14px;
+  width: 36px; height: 36px;
+  border: none; border-radius: 50%;
+  background: var(--rojo); color: #fff;
+  font-size: 18px; cursor: pointer;
+  transition: transform .2s;
+}
+.btn-cerrar:hover { transform: rotate(90deg) scale(1.08); }
+
+.insignia {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 12px; font-weight: 700; letter-spacing: 1px;
+  text-transform: uppercase;
+  background: var(--verde); color: #fff;
+}
+.insignia:empty { display: none; }
+.insignia.superior { background: #8a6d1d; }
+
+#modal-nombre {
+  margin: 12px 0 18px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(22px, 3.4vw, 32px);
+  color: var(--rojo);
+}
+
+.marco-foto {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #e9e1d2;
+  border: 4px solid #fff;
+  box-shadow: 0 6px 18px rgba(0,0,0,.2);
+}
+#modal-foto {
+  display: block;
+  width: 100%;
+  max-height: 60vh;
+  object-fit: contain;
+  background: #222;
+}
+.sin-foto {
+  display: none;
+  padding: 70px 20px;
+  font-size: 40px;
+  color: #8a7c66;
+  line-height: 1.3;
+}
+.sin-foto::after { content: ""; }
+.marco-foto.vacio #modal-foto { display: none; }
+.marco-foto.vacio .sin-foto { display: block; font-size: 18px; }
+
+.navegacion {
+  margin-top: 16px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+.navegacion button {
+  padding: 8px 14px;
+  border: 2px solid var(--verde);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--verde);
+  font-weight: 700;
+  cursor: pointer;
+  transition: background .2s, color .2s;
+}
+.navegacion button:hover { background: var(--verde); color: #fff; }
+#modal-posicion { font-size: 13px; color: #777; }
+
+@media (max-width: 520px) {
+  .tarjeta { padding: 30px 16px 16px; }
+  #pista { font-size: 12px; }
+}
