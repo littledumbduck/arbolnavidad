@@ -211,3 +211,154 @@ html, body {
   .tarjeta { padding: 30px 16px 16px; }
   #pista { font-size: 12px; }
 }
+
+/* =====================================================================
+   JUEGO: ADIVINA EL GRADO
+   ===================================================================== */
+#btn-juego {
+  position: fixed; top: 18px; right: 18px; z-index: 8;
+  padding: 10px 16px;
+  border: 2px solid var(--dorado);
+  border-radius: 999px;
+  background: rgba(200, 16, 46, .9);
+  color: #fff;
+  font-size: 15px; font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 0 16px rgba(242, 193, 78, .45);
+  transition: transform .2s, box-shadow .2s;
+}
+#btn-juego:hover { transform: scale(1.06); box-shadow: 0 0 24px rgba(242, 193, 78, .8); }
+#btn-juego:disabled { opacity: .5; cursor: default; }
+
+#juego {
+  position: fixed; inset: 0; z-index: 30;
+  display: flex; align-items: center; justify-content: center;
+  padding: 16px;
+}
+#juego.oculto { pointer-events: none; }
+#juego.oculto .juego-fondo { opacity: 0; }
+#juego.oculto .juego-panel { opacity: 0; transform: translateY(30px) scale(.95); }
+
+.juego-fondo {
+  position: absolute; inset: 0;
+  background: rgba(3, 8, 22, .78);
+  backdrop-filter: blur(5px);
+  transition: opacity .3s ease;
+}
+.juego-panel {
+  position: relative;
+  width: min(720px, 100%);
+  max-height: calc(100vh - 32px);
+  overflow: auto;
+  padding: 30px 26px 24px;
+  border-radius: 20px;
+  background: var(--crema);
+  color: #1d1d1d;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0,0,0,.55), 0 0 0 6px var(--verde), 0 0 0 9px var(--dorado);
+  transition: transform .35s ease, opacity .3s ease;
+}
+.juego-pantalla.oculta, .btn-juego-principal.oculta { display: none; }
+
+.juego-icono { font-size: 46px; }
+.juego-panel h2 {
+  margin: 6px 0 10px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(24px, 3.6vw, 34px);
+  color: var(--rojo);
+}
+.juego-reglas {
+  list-style: none;
+  margin: 16px auto;
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;
+}
+.juego-reglas li {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #efe5d2;
+  font-size: 14px;
+}
+.juego-record { margin: 10px 0; font-weight: 700; color: #8a6d1d; }
+.juego-record:empty { display: none; }
+
+.btn-juego-principal, .btn-juego-secundario {
+  margin-top: 10px;
+  padding: 11px 26px;
+  border-radius: 999px;
+  font-size: 16px; font-weight: 700;
+  cursor: pointer;
+  transition: transform .15s, background .2s;
+}
+.btn-juego-principal { border: none; background: var(--rojo); color: #fff; }
+.btn-juego-principal:hover { transform: scale(1.05); }
+.btn-juego-secundario { border: 2px solid var(--verde); background: transparent; color: var(--verde); }
+.btn-juego-secundario:hover { background: var(--verde); color: #fff; }
+.juego-botones { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+.juego-marcador {
+  display: flex; justify-content: space-between;
+  font-weight: 700; font-size: 14px; color: #555;
+  padding-right: 40px; /* deja sitio al botón de cerrar */
+}
+#juego-puntos { color: var(--rojo); }
+.juego-tiempo {
+  height: 8px; margin: 10px 0 14px;
+  border-radius: 999px; background: #e6dccb; overflow: hidden;
+}
+#juego-barra {
+  height: 100%; width: 100%;
+  background: linear-gradient(90deg, var(--verde), var(--dorado));
+  transform-origin: left;
+}
+#juego-barra.poco { background: var(--rojo); }
+
+.juego-foto {
+  border-radius: 12px; overflow: hidden;
+  border: 4px solid #fff;
+  box-shadow: 0 6px 18px rgba(0,0,0,.2);
+  background: #222;
+}
+#juego-img { display: block; width: 100%; max-height: 42vh; object-fit: contain; }
+.juego-enunciado { margin: 14px 0 10px; font-weight: 700; font-size: 17px; }
+
+.juego-opciones {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+}
+.juego-opciones button {
+  position: relative;
+  padding: 12px 12px 12px 40px;
+  min-height: 56px;
+  border: 2px solid #d9cdb6;
+  border-radius: 12px;
+  background: #fff;
+  color: #1d1d1d;
+  font-size: 15px; font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .15s, background .15s, transform .15s;
+}
+.juego-opciones button::before {
+  content: attr(data-tecla);
+  position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+  width: 22px; height: 22px; line-height: 22px;
+  border-radius: 50%;
+  background: #efe5d2; color: #8a7c66;
+  font-size: 12px; text-align: center;
+}
+.juego-opciones button:hover:not(:disabled) { border-color: var(--verde); transform: translateY(-2px); }
+.juego-opciones button:disabled { cursor: default; }
+.juego-opciones button.correcta { border-color: #2e7d32; background: #e3f4e4; }
+.juego-opciones button.correcta::before { content: "✓"; background: #2e7d32; color: #fff; }
+.juego-opciones button.incorrecta { border-color: var(--rojo); background: #fbe3e6; }
+.juego-opciones button.incorrecta::before { content: "✕"; background: var(--rojo); color: #fff; }
+.juego-opciones button.apagada { opacity: .55; }
+
+.juego-feedback { min-height: 24px; margin: 12px 0 0; font-weight: 700; font-size: 16px; }
+.juego-feedback.bien { color: #2e7d32; }
+.juego-feedback.mal { color: var(--rojo); }
+
+@media (max-width: 560px) {
+  .juego-opciones { grid-template-columns: 1fr; }
+  #btn-juego { top: auto; bottom: 64px; right: 50%; transform: translateX(50%); }
+  #btn-juego:hover { transform: translateX(50%) scale(1.06); }
+}

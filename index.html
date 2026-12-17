@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Árbol de Navidad de los Grados</title>
-  <link rel="stylesheet" href="css/style.css?v=3" />
+  <link rel="stylesheet" href="css/style.css?v=5" />
 
   <!-- Lista de grados (se genera automáticamente con actualizar-grados.bat) -->
   <script src="js/grados.js?v=20261217112113"></script>
@@ -62,7 +62,59 @@
     </div>
   </div>
 
+  <!-- Botón del juego -->
+  <button id="btn-juego" type="button">🎮 Adivina el grado</button>
+
+  <!-- Juego: Adivina el grado -->
+  <div id="juego" class="oculto" aria-hidden="true">
+    <div class="juego-fondo"></div>
+    <div class="juego-panel" role="dialog" aria-modal="true" aria-labelledby="juego-titulo">
+      <button class="btn-cerrar" id="juego-cerrar" aria-label="Salir del juego">✕</button>
+
+      <!-- Portada -->
+      <section id="juego-inicio" class="juego-pantalla">
+        <div class="juego-icono">🎄❓</div>
+        <h2 id="juego-titulo">Adivina el grado</h2>
+        <p>Te enseñamos la foto de una clase y tienes que adivinar de qué grado es.</p>
+        <ul class="juego-reglas">
+          <li>4 opciones por pregunta</li>
+          <li>15 segundos para responder</li>
+          <li>Cuanto más rápido aciertes, más puntos</li>
+        </ul>
+        <p id="juego-record-inicio" class="juego-record"></p>
+        <button class="btn-juego-principal" id="juego-empezar">¡Empezar!</button>
+      </section>
+
+      <!-- Pregunta -->
+      <section id="juego-pregunta" class="juego-pantalla oculta">
+        <div class="juego-marcador">
+          <span id="juego-num"></span>
+          <span id="juego-puntos"></span>
+        </div>
+        <div class="juego-tiempo"><div id="juego-barra"></div></div>
+        <div class="juego-foto"><img id="juego-img" alt="Foto de grupo de una clase" /></div>
+        <p class="juego-enunciado">¿De qué grado es esta clase?</p>
+        <div id="juego-opciones" class="juego-opciones"></div>
+        <p id="juego-feedback" class="juego-feedback"></p>
+        <button class="btn-juego-principal oculta" id="juego-siguiente">Siguiente ›</button>
+      </section>
+
+      <!-- Resultado -->
+      <section id="juego-fin" class="juego-pantalla oculta">
+        <div class="juego-icono" id="juego-fin-icono">🏆</div>
+        <h2 id="juego-fin-titulo"></h2>
+        <p id="juego-fin-texto"></p>
+        <p id="juego-fin-record" class="juego-record"></p>
+        <div class="juego-botones">
+          <button class="btn-juego-principal" id="juego-otra">Jugar otra vez</button>
+          <button class="btn-juego-secundario" id="juego-volver">Volver al árbol</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
   <!-- Script normal (no "module") para que la web funcione también abriendo index.html con doble clic -->
-  <script src="js/main.js?v=4"></script>
+  <script src="js/main.js?v=5"></script>
+  <script src="js/juego.js?v=5"></script>
 </body>
 </html>

@@ -899,7 +899,9 @@ const CONFIG = {
   window.arbol = {
     abrir: i => !animando && !modalAbierto() && abrirBolaAnimada(i),
     velocidad: v => { velocidadAnimaciones = v; },
+    grados: GRADOS,
   };
+  window.dispatchEvent(new Event('arbol-listo'));
 
   // ---------------------- UTILIDADES ---------------------------------
   function prepararGrados(lista) {
