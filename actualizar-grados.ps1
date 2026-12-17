@@ -33,5 +33,12 @@ $contenido = "// Archivo generado automaticamente por actualizar-grados. No edit
 # UTF-8 sin BOM
 [System.IO.File]::WriteAllText($salida, $contenido, (New-Object System.Text.UTF8Encoding($false)))
 
+# Cambia la version de grados.js en index.html para que el navegador no use una copia vieja
+$utf8 = New-Object System.Text.UTF8Encoding($false)
+$index = Join-Path $raiz 'index.html'
+$html = [System.IO.File]::ReadAllText($index, $utf8)
+$html = [regex]::Replace($html, 'js/grados\.js(\?v=\d+)?', 'js/grados.js?v=' + (Get-Date -Format 'yyyyMMddHHmmss'))
+[System.IO.File]::WriteAllText($index, $html, $utf8)
+
 Write-Host "Grados encontrados: $(@($grados).Count)"
 foreach ($g in $grados) { Write-Host "  - $($g.nombre)" }

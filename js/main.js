@@ -590,37 +590,58 @@ const CONFIG = {
     tween(0.6, k => fijarApertura(a, easeOutBack(k)));
 
     if (g.textura) {
+      // La tarjeta se rellena (invisible) para saber dónde quedará su foto:
+      // la foto 3D vuela exactamente hasta ese sitio y ahí la tarjeta aparece
+      // alrededor, así la imagen nunca se ve dos veces.
+      rellenarModal(indice);
+      modal.classList.add('preparando');
+      const listo = modalFoto.decode().catch(() => {});
+
       const foto = new THREE.Mesh(geoPlano, new THREE.MeshBasicMaterial({
-        map: g.textura, transparent: true, side: THREE.DoubleSide, depthTest: false,
+        map: g.textura, transparent: true, side: THREE.DoubleSide, depthTest: false, toneMapped: false,
       }));
       foto.renderOrder = 10;
+      foto.visible = false;
       a.foto = foto;
       scene.add(foto);
-      const desde = a.grupo.position.clone();
-      const dir = new THREE.Vector3();
-      camera.getWorldDirection(dir);
-      const dist = 4;
-      const hasta = camera.position.clone().addScaledVector(dir, dist);
-      const altoVisible = 2 * dist * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-      const altoFinal = Math.min(altoVisible * 0.62, (altoVisible * camera.aspect * 0.8) / g.aspecto);
-      foto.scale.set(0.001, 0.001, 1);
-      foto.position.copy(desde);
 
-      tween(0.25, () => {}, () => {
-        tween(0.9, k => {
-          const e = easeInOut(k);
-          foto.position.lerpVectors(desde, hasta, e);
-          const h = THREE.MathUtils.lerp(a.R * 1.2, altoFinal, e);
-          foto.scale.set(h * g.aspecto, h, 1);
-          foto.quaternion.copy(camera.quaternion);
-          foto.rotation.z += (1 - e) * Math.PI * 2; // da una vuelta al salir
+      const centro = a.grupo.position.clone();
+      const haciaCamara = camera.position.clone().sub(centro).normalize();
+      const asomado = centro.clone().addScaledVector(haciaCamara, a.R * 2.5).add(new THREE.Vector3(0, a.R * 1.5, 0));
+      const hAsomado = a.R * 3;
+      const colocar = (pos, h) => {
+        foto.position.copy(pos);
+        foto.scale.set(h * g.aspecto, h, 1);
+        foto.quaternion.copy(camera.quaternion);
+      };
+
+      // 1) mientras la bola se abre, la foto asoma desde dentro
+      tween(0.2, () => {}, () => {
+        foto.visible = true;
+        tween(0.45, k => {
+          const e = easeOutBack(k);
+          colocar(new THREE.Vector3().lerpVectors(centro, asomado, e), Math.max(0.001, hAsomado * e));
         }, () => {
-          mostrarModal(indice);
-          tween(0.35, k => { foto.material.opacity = 1 - k; }, () => {
-            scene.remove(foto);
-            foto.material.dispose();
-            a.foto = null;
-            animando = false;
+          // 2) vuela hasta el sitio exacto de la foto de la tarjeta
+          listo.then(() => {
+            const destino = rectAMundo(rectContenidoImg(modalFoto), 3);
+            const hFinal = destino.h;
+            tween(0.75, k => {
+              const e = easeInOut(k);
+              colocar(new THREE.Vector3().lerpVectors(asomado, destino.pos, e),
+                THREE.MathUtils.lerp(hAsomado, hFinal, e));
+              foto.scale.x = THREE.MathUtils.lerp(hAsomado * g.aspecto, destino.w, e);
+            }, () => {
+              // 3) la tarjeta aparece alrededor de la foto
+              ensenarModal();
+              tween(0.4, () => {}, () => {
+                scene.remove(foto);
+                foto.material.dispose();
+                a.foto = null;
+                modal.classList.remove('preparando');
+                animando = false;
+              });
+            });
           });
         });
       });
@@ -709,7 +730,32 @@ const CONFIG = {
     mostrarModal(n);
   }
 
+  // Rectángulo en pantalla de la imagen visible dentro de <img> (object-fit: contain)
+  function rectContenidoImg(img) {
+    const r = img.getBoundingClientRect();
+    const nw = img.naturalWidth, nh = img.naturalHeight;
+    if (!nw || !nh) return r;
+    const k = Math.min(r.width / nw, r.height / nh);
+    const w = nw * k, h = nh * k;
+    return { left: r.left + (r.width - w) / 2, top: r.top + (r.height - h) / 2, width: w, height: h };
+  }
+
+  // Convierte un rectángulo de la pantalla en posición/tamaño 3D a "dist" de la cámara
+  function rectAMundo(rect, dist) {
+    const H = 2 * dist * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    const W = H * camera.aspect;
+    const cx = ((rect.left + rect.width / 2) / window.innerWidth) * 2 - 1;
+    const cy = -(((rect.top + rect.height / 2) / window.innerHeight) * 2 - 1);
+    const pos = new THREE.Vector3((cx * W) / 2, (cy * H) / 2, -dist).applyMatrix4(camera.matrixWorld);
+    return { pos, w: (rect.width / window.innerWidth) * W, h: (rect.height / window.innerHeight) * H };
+  }
+
   function mostrarModal(i) {
+    rellenarModal(i);
+    ensenarModal();
+  }
+
+  function rellenarModal(i) {
     if (!GRADOS.length) return;
     indiceActual = (i + GRADOS.length) % GRADOS.length;
     const g = GRADOS[indiceActual];
@@ -729,6 +775,9 @@ const CONFIG = {
     }
 
     bolaActiva = g.bola;
+  }
+
+  function ensenarModal() {
     etiqueta.classList.remove('visible');
     controls.autoRotate = false;
     modal.classList.remove('oculto');
@@ -736,6 +785,8 @@ const CONFIG = {
   }
 
   function cerrarModal() {
+    if (animando) return;
+    modal.classList.remove('preparando');
     modal.classList.add('oculto');
     modal.setAttribute('aria-hidden', 'true');
     bolaActiva = null;

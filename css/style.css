@@ -100,6 +100,10 @@ html, body {
 #modal.oculto { pointer-events: none; }
 #modal.oculto .modal-fondo { opacity: 0; }
 #modal.oculto .tarjeta { opacity: 0; transform: scale(.3) rotate(-8deg); }
+/* Cuando la foto 3D vuela hasta la tarjeta: la tarjeta ya está en su sitio
+   (invisible) y solo aparece con un fundido */
+#modal.oculto.preparando .tarjeta { transform: none; }
+#modal.preparando .tarjeta { transition: opacity .3s ease; }
 
 .modal-fondo {
   position: absolute; inset: 0;
