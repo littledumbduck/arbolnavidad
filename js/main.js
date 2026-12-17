@@ -12,7 +12,7 @@
 // ---------------------- CONFIGURACIÓN -------------------------------
 const CONFIG = {
   titulo: 'Feliz Navidad',
-  subtitulo: 'Nuestro árbol de Grados Medios y Superiores', // ← nombre de la escuela aquí
+  subtitulo: 'Nuestro árbol de Grados', // ← nombre de la escuela aquí
   coloresBolas: [0xc8102e, 0xf2c14e, 0x1e88e5, 0x8e24aa, 0xe65100, 0x00897b, 0xd81b60, 0xc0c0c0],
   rotacionAutomatica: true,
 };
